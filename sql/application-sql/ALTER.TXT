@@ -1,0 +1,43 @@
+﻿ALTER TABLE `t_tq_issueregister`
+ADD COLUMN `registerenddate_year`  int NULL COMMENT '注册有效终止日-年' AFTER `registerenddate`,
+ADD COLUMN `registerenddate_month`  int NULL COMMENT '注册有效终止日-年月' AFTER `registerenddate_year`,
+ADD COLUMN `registerenddate_day`  int NULL COMMENT '注册有效终止日-年月日' AFTER `registerenddate_month`;
+
+ALTER TABLE `t_bond_basic_info`
+ADD COLUMN `iss_end_date_year`  int(4) NULL COMMENT '发行截止日：年' AFTER `iss_end_date`,
+ADD COLUMN `iss_end_date_month`  int(6) NULL COMMENT '发行截止日：月' AFTER `iss_end_date_year`,
+ADD COLUMN `iss_end_date_day`  int(8) NULL COMMENT '发行截止日：日' AFTER `iss_end_date_month`;
+
+ALTER TABLE `t_bond_basic_info`
+ADD COLUMN `actu_end_date_year`  int(4) NULL COMMENT '到期日：年' AFTER `actu_end_date`,
+ADD COLUMN `actu_end_date_month`  int(6) NULL COMMENT '到期日：月' AFTER `actu_end_date_year`,
+ADD COLUMN `actu_end_date_day`  int(8) NULL COMMENT '到期日：日' AFTER `actu_end_date_month`;
+
+
+
+-- 新增的辅助字段加入索引
+CREATE INDEX tb_basic_info_iedy_index ON t_bond_basic_info (iss_end_date_year);
+CREATE INDEX tb_basic_info_iedm_index ON t_bond_basic_info (iss_end_date_month);
+CREATE INDEX tb_basic_info_iedd_index ON t_bond_basic_info (iss_end_date_day);
+
+
+-- 新增的辅助字段赋值操作
+UPDATE 
+	t_bond_basic_info 
+SET 
+	iss_end_date_year=CAST(YEAR(iss_end_date) as UNSIGNED INTEGER),
+	iss_end_date_month=CAST(concat(YEAR(iss_end_date), lpad(month(iss_end_date), 2, '0')) as UNSIGNED INTEGER),
+	iss_end_date_day=CAST(concat(YEAR(iss_end_date), lpad(month(iss_end_date), 2, '0'), lpad(DAY(iss_end_date), 2, '0')) as UNSIGNED INTEGER);
+
+
+-- 新增的辅助字段赋值操作
+UPDATE 
+	t_bond_basic_info 
+SET 
+	actu_end_date_year=CAST(YEAR(actu_end_date) as UNSIGNED INTEGER),
+	actu_end_date_month=CAST(concat(YEAR(actu_end_date), lpad(month(actu_end_date), 2, '0')) as UNSIGNED INTEGER),
+	actu_end_date_day=CAST(concat(YEAR(actu_end_date), lpad(month(actu_end_date), 2, '0'), lpad(DAY(actu_end_date), 2, '0')) as UNSIGNED INTEGER);
+-- 新增的辅助字段加入索引
+CREATE INDEX tb_basic_info_aedy_index ON t_bond_basic_info (actu_end_date_year);
+CREATE INDEX tb_basic_info_aedm_index ON t_bond_basic_info (actu_end_date_month);
+CREATE INDEX tb_basic_info_aedd_index ON t_bond_basic_info (actu_end_date_day);
